@@ -1,0 +1,82 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  width: 100%;
+  padding: 12px 12px 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--stage);
+  border-radius: 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  cursor: grab;
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--stage) 45%, var(--border));
+    border-left-color: var(--stage);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.company {
+  font-weight: 650;
+}
+
+.role {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12px;
+  color: var(--muted);
+
+  &.today {
+    color: var(--warning);
+  }
+
+  &.overdue {
+    color: var(--danger);
+  }
+}
+
+.next-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  font-weight: 600;
+  white-space: nowrap;
+}

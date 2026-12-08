@@ -1,0 +1,52 @@
+<section class="page narrow">
+  <div class="page-head">
+    <div>
+      <h1>Reminders</h1>
+      <p>Next steps with a date, soonest first. Rejected jobs are left out.</p>
+    </div>
+  </div>
+
+  @for (group of groups(); track group.bucket) {
+    <section class="group" [class]="'group-' + group.bucket">
+      <h2>
+        {{ group.title }} <span class="count">{{ group.items.length }}</span>
+      </h2>
+      <ul>
+        @for (item of group.items; track item.job.id) {
+          <li class="item" [class]="'stage-' + item.job.stage">
+            <div class="date">
+              <span class="day">{{ date(item.job.nextStepDate!) }}</span>
+              <span class="rel">{{ when(item) }}</span>
+            </div>
+            <div class="body">
+              <strong>{{ item.job.nextStep ?? 'Next step' }}</strong>
+              <span class="sub">
+                <span class="stage-dot"></span>
+                {{ item.job.company }} · {{ item.job.role }} · {{ labels[item.job.stage] }}
+              </span>
+            </div>
+            <div class="buttons">
+              <button type="button" class="btn ghost" (click)="edit(item)">Edit</button>
+              <button
+                type="button"
+                class="btn"
+                (click)="done(item)"
+                [attr.aria-label]="
+                  'Mark done: ' + (item.job.nextStep ?? 'next step') + ' for ' + item.job.company
+                "
+              >
+                <app-icon name="check" [size]="16" /> Done
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <div class="empty">
+      <h2>Nothing to chase</h2>
+      <p>Give an application a next step and a date, and it shows up here.</p>
+      <a class="btn ghost" routerLink="/">Go to the board</a>
+    </div>
+  }
+</section>

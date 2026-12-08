@@ -1,0 +1,97 @@
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <header class="head">
+    <h2 id="job-dialog-title">{{ editing ? 'Edit application' : 'Add application' }}</h2>
+    <button type="button" class="icon-btn small" aria-label="Close" (click)="close()">
+      <app-icon name="close" />
+    </button>
+  </header>
+
+  <div class="grid">
+    <div class="field">
+      <label for="company">Company *</label>
+      <input id="company" class="input" formControlName="company" autocomplete="organization" />
+      @if (showError('company')) {
+        <span class="error">Company is required.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="role">Role *</label>
+      <input id="role" class="input" formControlName="role" />
+      @if (showError('role')) {
+        <span class="error">Role is required.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="stage">Stage</label>
+      <select id="stage" class="input" formControlName="stage">
+        @for (stage of stages; track stage) {
+          <option [value]="stage">{{ labels[stage] }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="location">Location</label>
+      <input
+        id="location"
+        class="input"
+        formControlName="location"
+        placeholder="e.g. Remote, London"
+      />
+    </div>
+
+    <div class="field">
+      <label for="salary">Salary (per year, £)</label>
+      <input id="salary" class="input" type="number" min="0" step="1000" formControlName="salary" />
+      @if (showError('salary')) {
+        <span class="error">Enter a salary of 0 or more.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="appliedOn">Applied on</label>
+      <input id="appliedOn" class="input" type="date" formControlName="appliedOn" />
+    </div>
+
+    <div class="field wide">
+      <label for="link">Job link</label>
+      <input id="link" class="input" type="url" formControlName="link" placeholder="https://" />
+      @if (showError('link')) {
+        <span class="error">Use a full web address starting with https://</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="nextStep">Next step</label>
+      <input
+        id="nextStep"
+        class="input"
+        formControlName="nextStep"
+        placeholder="e.g. Follow up with recruiter"
+      />
+    </div>
+
+    <div class="field">
+      <label for="nextStepDate">Next step date</label>
+      <input id="nextStepDate" class="input" type="date" formControlName="nextStepDate" />
+    </div>
+
+    <div class="field wide">
+      <label for="notes">Notes</label>
+      <textarea id="notes" class="input" rows="3" formControlName="notes"></textarea>
+    </div>
+  </div>
+
+  <footer class="foot">
+    @if (editing) {
+      <button type="button" class="btn danger-text" (click)="remove()">
+        <app-icon name="trash" [size]="16" /> Delete
+      </button>
+    }
+    <span class="spacer"></span>
+    <button type="button" class="btn ghost" (click)="close()">Cancel</button>
+    <button type="submit" class="btn">{{ editing ? 'Save changes' : 'Add application' }}</button>
+  </footer>
+</form>

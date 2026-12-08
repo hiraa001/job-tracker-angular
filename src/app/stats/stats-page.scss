@@ -1,0 +1,227 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.tile,
+.panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.tile {
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px;
+}
+
+.tile-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tile-value {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.tile-sub {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.panel {
+  margin: 0;
+  padding: 18px 20px;
+  min-width: 0;
+}
+
+figcaption {
+  margin-bottom: 12px;
+
+  h2 {
+    font-size: 16px;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+}
+
+/* ---- Column chart ---- */
+
+.chart-wrap {
+  position: relative;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.axis {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.value {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--text);
+}
+
+.bar {
+  fill: var(--accent);
+  transition: opacity 120ms;
+
+  &.dim {
+    opacity: 0.45;
+  }
+}
+
+.hit {
+  fill: transparent;
+}
+
+.tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 10px));
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--toast-text);
+  background: var(--toast-bg);
+  box-shadow: var(--shadow-lg);
+}
+
+details {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--muted);
+
+  summary {
+    cursor: pointer;
+  }
+
+  table {
+    margin-top: 8px;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 3px 16px 3px 0;
+    text-align: left;
+  }
+}
+
+/* ---- Funnel ---- */
+
+.funnel {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 96px 1fr 32px 44px;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.f-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.f-track {
+  height: 20px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+.f-bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--stage);
+}
+
+.f-value {
+  font-weight: 700;
+  text-align: right;
+}
+
+.f-rate {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.sub-head {
+  margin: 22px 0 10px;
+  font-size: 14px;
+}
+
+.stack {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.seg {
+  flex-basis: 0;
+  background: var(--stage);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--muted);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  strong {
+    color: var(--text);
+  }
+}

@@ -1,0 +1,384 @@
+@use '@angular/cdk/overlay-prebuilt.css';
+
+/* ---- Design tokens ------------------------------------------------------ */
+
+:root {
+  color-scheme: light;
+  --bg: #f4f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8f9fc;
+  --column: #eceef4;
+  --border: #e2e5ee;
+  --hover: #eef0f6;
+  --text: #171a26;
+  --muted: #5d6478;
+  --accent: #4f46e5;
+  --accent-2: #0ea5e9;
+  --accent-soft: #eceafd;
+  --danger: #dc2626;
+  --success: #16a34a;
+  --warning: #b45309;
+  --toast-bg: #171a26;
+  --toast-text: #fff;
+  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
+  --shadow-lg: 0 12px 32px rgb(16 24 40 / 16%);
+  --radius: 12px;
+
+  /* One colour per stage, used on card edges, column dots and charts. */
+  --stage-wishlist: #8b5cf6;
+  --stage-applied: #0ea5e9;
+  --stage-interview: #f59e0b;
+  --stage-offer: #16a34a;
+  --stage-rejected: #94a3b8;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1118;
+  --surface: #161a24;
+  --surface-2: #1b2030;
+  --column: #121620;
+  --border: #262c3b;
+  --hover: #1f2534;
+  --text: #e7e9f0;
+  --muted: #98a0b5;
+  --accent: #8b85ff;
+  --accent-2: #38bdf8;
+  --accent-soft: #24234a;
+  --danger: #f05252;
+  --warning: #fbbf24;
+  --toast-bg: #e7e9f0;
+  --toast-text: #0e1118;
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 50%);
+  --stage-rejected: #64748b;
+}
+
+/* ---- Base --------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    15px/1.5 Inter,
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 100;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-radius: 8px;
+
+  &:focus {
+    left: 8px;
+  }
+}
+
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+
+  h1 {
+    font-size: 24px;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--muted);
+  }
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 16px;
+  }
+}
+
+/* ---- Buttons ------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+
+  &.ghost {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border);
+
+    &:hover {
+      background: var(--hover);
+      filter: none;
+    }
+  }
+
+  &.danger-text {
+    color: var(--danger);
+    background: none;
+    padding: 0 8px;
+  }
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  background: var(--surface);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--hover);
+  }
+
+  &.small {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+  }
+}
+
+/* ---- Forms -------------------------------------------------------------- */
+
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+
+  label,
+  .label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .error {
+    font-size: 12px;
+    color: var(--danger);
+  }
+}
+
+.input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  &.ng-invalid.ng-touched {
+    border-color: var(--danger);
+  }
+}
+
+textarea.input {
+  resize: vertical;
+  min-height: 84px;
+}
+
+/* ---- CDK menu and dialog ------------------------------------------------- */
+
+.menu {
+  display: grid;
+  min-width: 210px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+
+  hr {
+    width: 100%;
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+}
+
+.menu-item {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    outline: none;
+    background: var(--hover);
+  }
+
+  &.danger {
+    color: var(--danger);
+  }
+}
+
+.dialog-backdrop {
+  background: rgb(8 10 18 / 55%);
+}
+
+.dialog-panel {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ---- Stage colours --------------------------------------------------------- */
+
+.stage-wishlist {
+  --stage: var(--stage-wishlist);
+}
+.stage-applied {
+  --stage: var(--stage-applied);
+}
+.stage-interview {
+  --stage: var(--stage-interview);
+}
+.stage-offer {
+  --stage: var(--stage-offer);
+}
+.stage-rejected {
+  --stage: var(--stage-rejected);
+}
+
+.stage-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--stage);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+
+  h2 {
+    color: var(--text);
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+
+  .btn {
+    margin-top: 16px;
+  }
+}
+
+/* ---- Drag and drop (CDK) ---------------------------------------------------- */
+
+.cdk-drag-preview {
+  box-shadow: var(--shadow-lg);
+  rotate: 2deg;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging .cdk-drag {
+    transition: none !important;
+  }
+}

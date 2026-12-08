@@ -1,0 +1,89 @@
+<a class="skip-link" href="#main" (click)="$event.preventDefault(); main.focus()"
+  >Skip to content</a
+>
+
+<header class="topbar">
+  <a class="brand" routerLink="/">
+    <span class="brand-mark"><app-icon name="briefcase" [size]="18" /></span>
+    <span class="brand-name">Job Tracker</span>
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+      <app-icon name="board" /> <span>Board</span>
+    </a>
+    <a routerLink="/reminders" routerLinkActive="active">
+      <app-icon name="bell" /> <span>Reminders</span>
+      @if (store.dueSoon(); as due) {
+        <span class="badge" [attr.aria-label]="due + ' due soon'">{{ due }}</span>
+      }
+    </a>
+    <a routerLink="/stats" routerLinkActive="active">
+      <app-icon name="chart" /> <span>Stats</span>
+    </a>
+  </nav>
+
+  <div class="actions">
+    <button
+      type="button"
+      class="icon-btn"
+      (click)="theme.toggle()"
+      [attr.aria-label]="
+        theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+      "
+    >
+      <app-icon [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" />
+    </button>
+    <button type="button" class="btn ghost" [cdkMenuTriggerFor]="dataMenu">
+      <app-icon name="data" /> <span class="hide-sm">Data</span>
+    </button>
+  </div>
+</header>
+
+<ng-template #dataMenu>
+  <div class="menu" cdkMenu>
+    <button cdkMenuItem class="menu-item" (cdkMenuItemTriggered)="loadSample()">
+      Load sample data
+    </button>
+    <button cdkMenuItem class="menu-item" (cdkMenuItemTriggered)="chooseFile()">
+      Import JSON or CSV…
+    </button>
+    <hr />
+    <button cdkMenuItem class="menu-item" (cdkMenuItemTriggered)="export('json')">
+      Export JSON
+    </button>
+    <button cdkMenuItem class="menu-item" (cdkMenuItemTriggered)="export('csv')">Export CSV</button>
+    <hr />
+    <button cdkMenuItem class="menu-item danger" (cdkMenuItemTriggered)="clearAll()">
+      Delete all jobs
+    </button>
+  </div>
+</ng-template>
+
+<input
+  #fileInput
+  type="file"
+  accept=".json,.csv,application/json,text/csv"
+  hidden
+  (change)="importFile($event)"
+/>
+
+<main id="main" #main tabindex="-1">
+  <router-outlet />
+</main>
+
+<div class="toasts" aria-live="polite">
+  @for (toast of toasts.toasts(); track toast.id) {
+    <div class="toast" [class.error]="toast.kind === 'error'" role="status">
+      <span>{{ toast.text }}</span>
+      <button
+        type="button"
+        class="icon-btn small"
+        aria-label="Dismiss"
+        (click)="toasts.dismiss(toast.id)"
+      >
+        <app-icon name="close" [size]="14" />
+      </button>
+    </div>
+  }
+</div>

@@ -1,0 +1,107 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h1>Applications</h1>
+      <p>
+        {{ store.jobs().length }} jobs tracked · saved in this browser only · drag a card to change
+        its stage
+      </p>
+    </div>
+    <button type="button" class="btn" (click)="add()">
+      <app-icon name="plus" /> Add application
+    </button>
+  </div>
+
+  @if (store.jobs().length === 0) {
+    <div class="empty">
+      <h2>No applications yet</h2>
+      <p>Add the first job you are interested in, or load sample data to look around.</p>
+      <button type="button" class="btn ghost" (click)="loadSample()">Load sample data</button>
+      <button type="button" class="btn" (click)="add()">
+        <app-icon name="plus" /> Add application
+      </button>
+    </div>
+  } @else {
+    <div class="filters" role="search">
+      <label class="search">
+        <app-icon name="search" />
+        <span class="sr-only">Search</span>
+        <input
+          type="search"
+          placeholder="Search company, role, notes…"
+          [value]="store.filter().search"
+          (input)="setSearch($any($event.target).value)"
+        />
+      </label>
+      <label class="select">
+        <span>Min salary</span>
+        <select
+          class="input"
+          [value]="store.filter().minSalary ?? ''"
+          (change)="setMinSalary($any($event.target).value)"
+        >
+          <option value="">Any</option>
+          @for (option of salaryOptions; track option) {
+            <option [value]="option">£{{ option / 1000 }}k+</option>
+          }
+        </select>
+      </label>
+      <label class="toggle">
+        <input
+          type="checkbox"
+          [checked]="store.filter().showRejected"
+          (change)="setShowRejected($any($event.target).checked)"
+        />
+        <span>Show rejected</span>
+      </label>
+      @if (store.isFiltering()) {
+        <span class="result">{{ store.filtered().length }} of {{ store.jobs().length }} shown</span>
+        <button type="button" class="btn ghost" (click)="clearFilters()">Clear filters</button>
+      }
+    </div>
+
+    <div class="board" cdkDropListGroup>
+      @for (stage of stages; track stage) {
+        @if (stage !== 'rejected' || store.filter().showRejected) {
+          <section
+            class="column"
+            [class]="'stage-' + stage"
+            [attr.aria-labelledby]="'col-' + stage"
+          >
+            <header class="column-head">
+              <span class="stage-dot"></span>
+              <h2 [id]="'col-' + stage">{{ labels[stage] }}</h2>
+              <span class="count">{{ store.columns()[stage].length }}</span>
+              <button
+                type="button"
+                class="icon-btn small"
+                [attr.aria-label]="'Add to ' + labels[stage]"
+                (click)="add(stage)"
+              >
+                <app-icon name="plus" [size]="16" />
+              </button>
+            </header>
+            <div
+              class="list"
+              cdkDropList
+              [cdkDropListData]="stage"
+              (cdkDropListDropped)="drop($event)"
+            >
+              @for (job of store.columns()[stage]; track job.id) {
+                <app-job-card
+                  cdkDrag
+                  [cdkDragData]="job"
+                  [cdkDragStartDelay]="{ touch: 250, mouse: 0 }"
+                  [job]="job"
+                  (open)="edit(job)"
+                />
+              } @empty {
+                <p class="drop-hint">Drop a card here</p>
+              }
+            </div>
+          </section>
+        }
+      }
+    </div>
+  }
+</section>

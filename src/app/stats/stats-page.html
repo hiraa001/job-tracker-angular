@@ -1,0 +1,186 @@
+<section class="page">
+  <div class="page-head">
+    <div>
+      <h1>Stats</h1>
+      <p>How your search is going, worked out from the board.</p>
+    </div>
+  </div>
+
+  @if (store.jobs().length === 0) {
+    <div class="empty">
+      <h2>No data yet</h2>
+      <p>Stats appear once you track a few applications.</p>
+      <a class="btn ghost" routerLink="/">Go to the board</a>
+    </div>
+  } @else {
+    <div class="tiles">
+      <div class="tile">
+        <span class="tile-label">Tracked</span>
+        <span class="tile-value">{{ summary().total }}</span>
+        <span class="tile-sub">{{ summary().active }} still open</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Applied</span>
+        <span class="tile-value">{{ summary().applied }}</span>
+        <span class="tile-sub">sent so far</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Interview rate</span>
+        <span class="tile-value">{{ percent(summary().interviewRate) }}</span>
+        <span class="tile-sub">of applications</span>
+      </div>
+      <div class="tile">
+        <span class="tile-label">Offers</span>
+        <span class="tile-value">{{ summary().offers }}</span>
+        <span class="tile-sub">
+          @if (summary().medianDaysToInterview !== null) {
+            {{ summary().medianDaysToInterview }} days to interview (median)
+          } @else {
+            no interviews yet
+          }
+        </span>
+      </div>
+    </div>
+
+    <div class="charts">
+      <figure class="panel">
+        <figcaption>
+          <h2>Applications per week</h2>
+          <p>Last 8 weeks, by the date you applied</p>
+        </figcaption>
+        <div class="chart-wrap">
+          <svg
+            [attr.viewBox]="'0 0 ' + chart.width + ' ' + chart.height"
+            role="img"
+            aria-label="Column chart of applications per week. A table follows."
+          >
+            @for (tick of columns().ticks; track tick.value) {
+              <line
+                class="grid"
+                [attr.x1]="chart.left"
+                [attr.x2]="chart.width - chart.right"
+                [attr.y1]="tick.y"
+                [attr.y2]="tick.y"
+              />
+              <text class="axis" [attr.x]="chart.left - 8" [attr.y]="tick.y + 4" text-anchor="end">
+                {{ tick.value }}
+              </text>
+            }
+            @for (col of columns().items; track col.label; let i = $index) {
+              <g class="col" (pointerenter)="hovered.set(i)" (pointerleave)="hovered.set(null)">
+                <!-- Hit target: the whole band, taller and wider than the bar itself. -->
+                <rect
+                  class="hit"
+                  [attr.x]="col.x - 14"
+                  [attr.y]="chart.top"
+                  [attr.width]="col.width + 28"
+                  [attr.height]="chart.height - chart.top - chart.bottom"
+                />
+                <path
+                  class="bar"
+                  [attr.d]="col.d"
+                  [class.dim]="hovered() !== null && hovered() !== i"
+                />
+                <text
+                  class="axis"
+                  [attr.x]="col.x + col.width / 2"
+                  [attr.y]="chart.height - 8"
+                  text-anchor="middle"
+                >
+                  {{ col.label }}
+                </text>
+                @if (i === columns().peak && col.count > 0) {
+                  <text
+                    class="value"
+                    [attr.x]="col.x + col.width / 2"
+                    [attr.y]="col.y - 6"
+                    text-anchor="middle"
+                  >
+                    {{ col.count }}
+                  </text>
+                }
+              </g>
+            }
+          </svg>
+          @if (tip(); as tip) {
+            <div
+              class="tooltip"
+              [style.left.%]="((tip.x + tip.width / 2) / chart.width) * 100"
+              [style.top.%]="(tip.y / chart.height) * 100"
+            >
+              <strong>{{ tip.count }}</strong> applied · week of {{ tip.label }}
+            </div>
+          }
+        </div>
+        <details>
+          <summary>Show as table</summary>
+          <table>
+            <thead>
+              <tr>
+                <th>Week of</th>
+                <th>Applications</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (col of columns().items; track col.label) {
+                <tr>
+                  <td>{{ col.label }}</td>
+                  <td>{{ col.count }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </details>
+      </figure>
+
+      <figure class="panel">
+        <figcaption>
+          <h2>Conversion by stage</h2>
+          <p>Jobs that reached each stage, and the share of the stage before</p>
+        </figcaption>
+        <ol class="funnel">
+          @for (step of funnel(); track step.stage) {
+            <li [class]="'stage-' + step.stage">
+              <span class="f-label"
+                ><span class="stage-dot"></span
+                >{{ step.stage === 'wishlist' ? 'Saved' : labels[step.stage] }}</span
+              >
+              <span class="f-track">
+                <span
+                  class="f-bar"
+                  [style.width.%]="
+                    funnel()[0].reached ? (step.reached / funnel()[0].reached) * 100 : 0
+                  "
+                ></span>
+              </span>
+              <span class="f-value">{{ step.reached }}</span>
+              <span class="f-rate">{{
+                step.conversion === null ? '' : percent(step.conversion)
+              }}</span>
+            </li>
+          }
+        </ol>
+
+        <h3 class="sub-head">Where your jobs are now</h3>
+        <div class="stack" role="img" [attr.aria-label]="stackLabel()">
+          @for (s of byStage(); track s.stage) {
+            @if (s.count > 0) {
+              <span
+                [class]="'seg stage-' + s.stage"
+                [style.flex-grow]="s.count"
+                [title]="labels[s.stage] + ': ' + s.count"
+              ></span>
+            }
+          }
+        </div>
+        <ul class="legend">
+          @for (s of byStage(); track s.stage) {
+            <li [class]="'stage-' + s.stage">
+              <span class="stage-dot"></span>{{ labels[s.stage] }} <strong>{{ s.count }}</strong>
+            </li>
+          }
+        </ul>
+      </figure>
+    </div>
+  }
+</section>
